@@ -38,3 +38,44 @@ jobs:
         working-directory: python
       - run: pytest -q
         working-directory: python
+
+  swift:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  billing:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: billing-kit
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      BILLING_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      BILLING_TEST_POSTGRES_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[all,dev]' hatchling cryptography 'psycopg[binary]'
+      - name: Apply billing migrations
+        run: |
+          psql "$BILLING_DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;'
+          for migration in migrations/*.sql; do
+            psql "$BILLING_DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - run: pytest -q

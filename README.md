@@ -1,10 +1,23 @@
-# @touchskyer/share-kit
+# Share Kit
+
+This repository contains the sharing, mobile, and billing packages.
+
+| Package | Install |
+|---|---|
+| Share Kit and React bindings | `npm install @touchskyer/share-kit` or `npm install @touchskyer/share-kit-react` |
+| Share Kit for FastAPI | `pip install ./python` |
+| Swift libraries | Add [this repository](https://github.com/iamtouchskyer/share-kit.git) to Swift Package Manager and select `MobileKit`, `MobileCore`, `MobileVoice`, `MobileChat`, or `KitBilling` |
+| Billing Kit for Python | `pip install ./billing-kit` |
+
+Mobile and billing documentation lives in [mobile-kit](mobile-kit/README.md)
+and [billing-kit](billing-kit/README.md). All packages use the [MIT license](LICENSE).
+
+## Sharing and referrals
 
 Reusable **share card + referral** kit: a framework-agnostic core, optional React
 bindings, and an optional FastAPI backend.
 
-The part worth reading about is the export engine: **any DOM node → PNG with zero
-dependencies**, clipped to nothing, and no CDN in the capture path.
+The export engine captures DOM nodes as PNG without a CDN or dependencies.
 
 ```bash
 npm install @touchskyer/share-kit

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "billing-kit"
+version = "0.4.11"
+description = "Shared billing engine for Suri projects (credit ledger, pricing, Stripe)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Suri" }]
+# Core has zero hard dependencies: stripe/supabase/redis/prometheus are all
+# optional and imported lazily.
+dependencies = []
+
+[project.optional-dependencies]
+stripe = ["stripe>=7.0.0"]
+# supabase 2.33+ allows httpx<0.29, which is what hosts pinning httpx 0.28.x
+# need. Older 2.x pins httpx<0.28 and makes the install unresolvable
+# alongside a modern host, so the floor is the version that fixed it.
+supabase = ["supabase>=2.33.0"]
+redis = ["redis>=5.0.0"]
+metrics = ["prometheus-client>=0.20.0"]
+fastapi = ["fastapi>=0.110.0"]
+all = ["stripe>=7.0.0", "supabase>=2.33.0", "redis>=5.0.0", "prometheus-client>=0.20.0", "fastapi>=0.110.0"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/billing_kit"]
+
+# Git URL installs build a wheel. Ship the SQL as package data so a deployed
+# host can inspect and apply the exact migrations from the installed release.
+[tool.hatch.build.targets.wheel.force-include]
+"migrations/0001_billing_core.sql" = "billing_kit/migrations/0001_billing_core.sql"
+"migrations/0002_daily_expiry.sql" = "billing_kit/migrations/0002_daily_expiry.sql"
+"migrations/0003_credit_holds.sql" = "billing_kit/migrations/0003_credit_holds.sql"
+"migrations/0004_appstore_refunds.sql" = "billing_kit/migrations/0004_appstore_refunds.sql"
+"migrations/0005_appstore_refund_permissions.sql" = "billing_kit/migrations/0005_appstore_refund_permissions.sql"
+"migrations/0006_capture_current_buckets.sql" = "billing_kit/migrations/0006_capture_current_buckets.sql"
+"migrations/0007_stripe_subscription_checkout.sql" = "billing_kit/migrations/0007_stripe_subscription_checkout.sql"
+"migrations/0008_subscription_expiry.sql" = "billing_kit/migrations/0008_subscription_expiry.sql"
+"migrations/0009_stripe_subscription_terminal.sql" = "billing_kit/migrations/0009_stripe_subscription_terminal.sql"
+"migrations/0010_subscription_grant_order.sql" = "billing_kit/migrations/0010_subscription_grant_order.sql"
+"migrations/0011_stripe_pack_reversals.sql" = "billing_kit/migrations/0011_stripe_pack_reversals.sql"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
