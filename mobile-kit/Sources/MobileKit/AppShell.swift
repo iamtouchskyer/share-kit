@@ -90,7 +90,7 @@ public struct AppShell<Tab: ShellTab, TabContent: View>: View {
 
     @available(iOS 18.0, macOS 15.0, *)
     private var base18: some View {
-        TabView(selection: $selection) {
+        let tabView = TabView(selection: $selection) {
             ForEach(topTabs, id: \.shellID) { tab in
                 SwiftUI.Tab(tab.shellTitle, systemImage: tab.shellIcon, value: tab) {
                     content(tab)
@@ -108,10 +108,11 @@ public struct AppShell<Tab: ShellTab, TabContent: View>: View {
                 }
             }
         }
-        .tabViewStyle(.sidebarAdaptable)
-        .tabViewCustomization(customizationBinding)
-        .tint(accent)
-        .onAppear(perform: restore)
+        return tabView
+            .tabViewStyle(.sidebarAdaptable)
+            .tabViewCustomization(customizationBinding)
+            .tint(accent)
+            .onAppear { restore() }
     }
 
     @available(iOS 18.0, macOS 15.0, *)
