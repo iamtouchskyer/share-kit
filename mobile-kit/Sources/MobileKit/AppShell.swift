@@ -90,29 +90,36 @@ public struct AppShell<Tab: ShellTab, TabContent: View>: View {
 
     @available(iOS 18.0, macOS 15.0, *)
     private var base18: some View {
-        let tabView = TabView(selection: $selection) {
-            ForEach(topTabs, id: \.shellID) { tab in
-                SwiftUI.Tab(tab.shellTitle, systemImage: tab.shellIcon, value: tab) {
-                    content(tab)
-                }
-                .customizationID(tab.shellID)
-            }
-            ForEach(sections) { section in
-                TabSection(section.title) {
-                    ForEach(section.tabs, id: \.shellID) { tab in
-                        SwiftUI.Tab(tab.shellTitle, systemImage: tab.shellIcon, value: tab) {
-                            content(tab)
-                        }
-                        .customizationID(tab.shellID)
-                    }
+        TabView(selection: $selection) {
+            tabContents18
+        }
+        .tabViewStyle(.sidebarAdaptable)
+        .tabViewCustomization(customizationBinding)
+        .tint(accent)
+        .onAppear { restore() }
+    }
+
+    @available(iOS 18.0, macOS 15.0, *)
+    @TabContentBuilder<Tab>
+    private var tabContents18: some SwiftUI.TabContent<Tab> {
+        ForEach(topTabs, id: \.shellID) { tab in
+            tab18(tab)
+        }
+        ForEach(sections) { section in
+            TabSection(section.title) {
+                ForEach(section.tabs, id: \.shellID) { tab in
+                    tab18(tab)
                 }
             }
         }
-        return tabView
-            .tabViewStyle(.sidebarAdaptable)
-            .tabViewCustomization(customizationBinding)
-            .tint(accent)
-            .onAppear { restore() }
+    }
+
+    @available(iOS 18.0, macOS 15.0, *)
+    private func tab18(_ tab: Tab) -> some SwiftUI.TabContent<Tab> {
+        SwiftUI.Tab(tab.shellTitle, systemImage: tab.shellIcon, value: tab) {
+            content(tab)
+        }
+        .customizationID(tab.shellID)
     }
 
     @available(iOS 18.0, macOS 15.0, *)
