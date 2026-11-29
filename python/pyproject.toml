@@ -4,7 +4,8 @@ version = "0.2.0"
 description = "Reusable share + referral backend for FastAPI — DB-agnostic"
 requires-python = ">=3.10"
 dependencies = ["fastapi>=0.100", "pydantic>=2.0"]
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
