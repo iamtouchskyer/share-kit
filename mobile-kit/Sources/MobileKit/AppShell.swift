@@ -16,6 +16,11 @@ public extension ShellTab {
     var shellID: String { String(describing: self) }
 }
 
+private enum AppShellCoding {
+    static let decoder = JSONDecoder()
+    static let encoder = JSONEncoder()
+}
+
 private struct ShellSection<Tab: ShellTab>: Identifiable {
     let title: String
     let tabs: [Tab]
@@ -126,11 +131,12 @@ public struct AppShell<Tab: ShellTab, TabContent: View>: View {
     private var customizationBinding: Binding<TabViewCustomization> {
         Binding(
             get: {
-                (try? JSONDecoder().decode(TabViewCustomization.self, from: customizationData))
+                guard !customizationData.isEmpty else { return TabViewCustomization() }
+                return (try? AppShellCoding.decoder.decode(TabViewCustomization.self, from: customizationData))
                     ?? TabViewCustomization()
             },
             set: { newValue in
-                guard let encoded = try? JSONEncoder().encode(newValue) else { return }
+                guard let encoded = try? AppShellCoding.encoder.encode(newValue) else { return }
                 customizationData = encoded
                 persist(encoded)
             }

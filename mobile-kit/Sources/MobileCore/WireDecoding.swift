@@ -16,7 +16,7 @@ public enum Wire {
         if let single = try? container.decode(String.self, forKey: key) {
             if single.isEmpty { return [] }
             if let data = single.data(using: .utf8),
-               let parsed = try? JSONDecoder().decode([String].self, from: data) {
+               let parsed = (try? JSONSerialization.jsonObject(with: data)) as? [String] {
                 return parsed
             }
             return [single]
@@ -31,7 +31,7 @@ public enum Wire {
         if let single = try? container.decode(String.self) {
             if single.isEmpty { return [] }
             if let data = single.data(using: .utf8),
-               let parsed = try? JSONDecoder().decode([String].self, from: data) {
+               let parsed = (try? JSONSerialization.jsonObject(with: data)) as? [String] {
                 return parsed
             }
             return [single]
@@ -79,8 +79,10 @@ public enum Wire {
 }
 
 /// JSONDecoder shared by every service: tolerant dates, no key strategy games.
+/// Immutable after init so every request reuses one instance instead of
+/// allocating a new JSONDecoder per decode call.
 public extension JSONDecoder {
-    static var wire: JSONDecoder {
+    static let wire: JSONDecoder = {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()
@@ -99,7 +101,7 @@ public extension JSONDecoder {
             )
         }
         return decoder
-    }
+    }()
 }
 
 public enum WireDate {

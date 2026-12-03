@@ -98,4 +98,20 @@ struct TransportBehaviorTests {
         ) { followed = $0 }
         #expect(followed == nil)
     }
+
+    @Test func urlSessionTransportStreamReusesBaseSessionAndDeliversChunks() async throws {
+        StubURLProtocol.handler = { request in
+            #expect(request.url?.path == "/sse")
+            return (response(200), [Data("data: a\n\n".utf8), Data("data: b\n\n".utf8)])
+        }
+        defer { StubURLProtocol.handler = nil }
+        let transport = URLSessionTransport(configuration: configuration())
+        let (http, stream) = try await transport.stream(
+            for: URLRequest(url: URL(string: "https://unit.test/sse")!)
+        )
+        #expect(http.statusCode == 200)
+        var body = Data()
+        for try await chunk in stream { body.append(chunk) }
+        #expect(body == Data("data: a\n\ndata: b\n\n".utf8))
+    }
 }

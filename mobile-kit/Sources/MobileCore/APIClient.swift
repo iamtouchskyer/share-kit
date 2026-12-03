@@ -178,11 +178,15 @@ public struct APIClient: Sendable {
         return String(decoding: data.prefix(200), as: UTF8.self)
     }
 
+    private static let sharedEncoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return encoder
+    }()
+
     public func encode<T: Encodable>(_ value: T) throws -> Data {
         do {
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.sortedKeys]
-            return try encoder.encode(value)
+            return try Self.sharedEncoder.encode(value)
         } catch {
             throw ClientFailure.invalidInput("Unencodable request")
         }
